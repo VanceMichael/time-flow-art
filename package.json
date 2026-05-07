@@ -1,0 +1,21 @@
+{
+  "name": "time-flow-art",
+  "version": "1.0.0",
+  "description": "以「时间流逝」为主题的Three.js互动艺术作品",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["three.js", "gsap", "interactive-art", "time", "particles"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.164.1",
+    "gsap": "^3.12.5"
+  },
+  "devDependencies": {
+    "vite": "^5.2.10"
+  }
+}

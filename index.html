@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间流逝 - Three.js 互动艺术</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: #000;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .control-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            color: #fff;
+            pointer-events: auto;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 300;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .info-item {
+            font-size: 12px;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        .time-display {
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            letter-spacing: 4px;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .speed-display {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .speed-value {
+            font-family: 'Courier New', monospace;
+            color: #64ffda;
+            margin-left: 10px;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .music-control {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+        }
+
+        .music-control:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.1);
+        }
+
+        .music-icon {
+            width: 20px;
+            height: 20px;
+            position: relative;
+        }
+
+        .music-icon::before,
+        .music-icon::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 3px;
+            background: #fff;
+            animation: none;
+        }
+
+        .music-icon::before {
+            left: 0;
+            height: 12px;
+        }
+
+        .music-icon::after {
+            right: 0;
+            height: 8px;
+        }
+
+        .music-icon.playing::before {
+            animation: wave 0.8s ease-in-out infinite;
+        }
+
+        .music-icon.playing::after {
+            animation: wave 0.8s ease-in-out infinite 0.2s;
+        }
+
+        @keyframes wave {
+            0%, 100% { height: 8px; }
+            50% { height: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div id="ui-overlay">
+        <div class="control-panel">
+            <div class="title">时间流逝</div>
+            <div class="info-item">🎮 鼠标滚轮：调节时间流速</div>
+            <div class="info-item">🖱️ 鼠标拖动：旋转视角</div>
+            <div class="time-display" id="time-display">00:00:00</div>
+            <div class="speed-display">
+                时间流速: <span class="speed-value" id="speed-value">1.0x</span>
+            </div>
+        </div>
+        
+        <div class="hint">
+            滚动鼠标滚轮来体验不同的时间流速
+        </div>
+        
+        <div class="music-control" id="music-control" title="播放/暂停音乐">
+            <div class="music-icon" id="music-icon"></div>
+        </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>
