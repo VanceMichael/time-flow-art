@@ -6,16 +6,45 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "prepare": "husky"
   },
-  "keywords": ["three.js", "gsap", "interactive-art", "time", "particles"],
+  "lint-staged": {
+    "*.{js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{html,css,json,md}": [
+      "prettier --write"
+    ]
+  },
+  "keywords": [
+    "three.js",
+    "gsap",
+    "interactive-art",
+    "time",
+    "particles"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "three": "^0.164.1",
-    "gsap": "^3.12.5"
+    "gsap": "^3.12.5",
+    "three": "^0.164.1"
   },
   "devDependencies": {
-    "vite": "^5.2.10"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.3.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "husky": "^9.1.7",
+    "jsdom": "^26.1.0",
+    "lint-staged": "^17.0.2",
+    "prettier": "^3.8.3",
+    "vite": "^5.2.10",
+    "vitest": "^1.6.1"
   }
 }
