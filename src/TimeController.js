@@ -1,12 +1,12 @@
 /**
  * 时间控制器模块 (TimeController)
- * 
+ *
  * 职责：
  * - 管理全局时间流速
  * - 处理用户输入（鼠标滚轮）来调节时间流速
  * - 定义不同时间流速对应的视觉风格
  * - 提供时间流速变化的回调机制
- * 
+ *
  * 设计模式：观察者模式（通过回调实现）
  */
 
@@ -17,21 +17,21 @@ class TimeController {
      */
     constructor(sceneManager) {
         this.sceneManager = sceneManager;
-        
+
         // 时间流速相关参数
-        this.timeScale = 1.0;           // 当前时间缩放值
-        this.minTimeScale = 0.1;        // 最小时间流速
-        this.maxTimeScale = 10.0;       // 最大时间流速
-        this.sensitivity = 0.001;       // 滚轮灵敏度
-        
+        this.timeScale = 1.0; // 当前时间缩放值
+        this.minTimeScale = 0.1; // 最小时间流速
+        this.maxTimeScale = 10.0; // 最大时间流速
+        this.sensitivity = 0.001; // 滚轮灵敏度
+
         // 平滑过渡参数
-        this.targetTimeScale = 1.0;     // 目标时间缩放值
-        this.smoothFactor = 0.1;        // 平滑过渡因子
-        
+        this.targetTimeScale = 1.0; // 目标时间缩放值
+        this.smoothFactor = 0.1; // 平滑过渡因子
+
         // 累积时间（用于显示时分秒，已乘以timeScale）
         // 与Clock3D.js保持一致，确保时间显示和时钟转动同步
         this.accumulatedTime = 0;
-        
+
         // 时间流速风格定义
         // 不同时间流速对应不同的视觉效果
         this.speedStyles = {
@@ -42,7 +42,7 @@ class TimeController {
                 color: { r: 0.1, g: 0.2, b: 0.6 },
                 particleSpeed: 0.3,
                 trailLength: 0.8,
-                glowIntensity: 0.3
+                glowIntensity: 0.3,
             },
             // 慢速：宁静的蓝绿色
             slow: {
@@ -51,7 +51,7 @@ class TimeController {
                 color: { r: 0.1, g: 0.4, b: 0.5 },
                 particleSpeed: 0.6,
                 trailLength: 0.6,
-                glowIntensity: 0.5
+                glowIntensity: 0.5,
             },
             // 正常速度：温暖的金黄色
             normal: {
@@ -60,7 +60,7 @@ class TimeController {
                 color: { r: 1.0, g: 0.8, b: 0.3 },
                 particleSpeed: 1.0,
                 trailLength: 0.4,
-                glowIntensity: 0.7
+                glowIntensity: 0.7,
             },
             // 快速：活力的橙色
             fast: {
@@ -69,7 +69,7 @@ class TimeController {
                 color: { r: 1.0, g: 0.5, b: 0.2 },
                 particleSpeed: 1.5,
                 trailLength: 0.3,
-                glowIntensity: 0.9
+                glowIntensity: 0.9,
             },
             // 极快：激情的红色
             veryFast: {
@@ -78,16 +78,16 @@ class TimeController {
                 color: { r: 1.0, g: 0.2, b: 0.2 },
                 particleSpeed: 2.5,
                 trailLength: 0.2,
-                glowIntensity: 1.0
-            }
+                glowIntensity: 1.0,
+            },
         };
-        
+
         // 回调函数列表（观察者模式）
         this.onTimeScaleChangeCallbacks = [];
-        
+
         // DOM元素引用
         this.speedDisplay = null;
-        
+
         // 初始化
         this.init();
     }
@@ -99,11 +99,11 @@ class TimeController {
     init() {
         // 绑定鼠标滚轮事件
         this.bindMouseWheel();
-        
+
         // 查找UI元素
         this.speedDisplay = document.getElementById('speed-value');
         this.timeDisplay = document.getElementById('time-display');
-        
+
         // 将更新函数注册到场景渲染循环
         this.sceneManager.addRenderCallback((delta, elapsed) => {
             this.update(delta, elapsed);
@@ -118,23 +118,23 @@ class TimeController {
         // 使用passive: false以允许preventDefault
         const wheelHandler = (event) => {
             event.preventDefault();
-            
+
             // 根据滚轮方向调整目标时间流速
             // deltaY > 0 表示向下滚动（减慢时间）
             // deltaY < 0 表示向上滚动（加快时间）
             const delta = event.deltaY * this.sensitivity;
             this.targetTimeScale -= delta;
-            
+
             // 限制时间流速范围
             this.targetTimeScale = Math.max(
                 this.minTimeScale,
-                Math.min(this.maxTimeScale, this.targetTimeScale)
+                Math.min(this.maxTimeScale, this.targetTimeScale),
             );
         };
-        
+
         // 添加事件监听
         window.addEventListener('wheel', wheelHandler, { passive: false });
-        
+
         // 保存事件处理函数引用，以便清理
         this.wheelHandler = wheelHandler;
     }
@@ -149,20 +149,20 @@ class TimeController {
         // 累积时间（与Clock3D.js保持一致）
         // delta已经乘以了timeScale，所以直接累积
         this.accumulatedTime += delta;
-        
+
         // 平滑过渡到目标时间流速
         // 使用线性插值(LERP)实现平滑效果
         this.timeScale += (this.targetTimeScale - this.timeScale) * this.smoothFactor;
-        
+
         // 更新场景管理器的时间缩放
         this.sceneManager.setTimeScale(this.timeScale);
-        
+
         // 更新UI显示
         this.updateUI();
-        
+
         // 触发时间流速变化回调
         this.notifyTimeScaleChange();
-        
+
         // 更新时间显示（使用累积时间，已乘以timeScale）
         this.updateTimeDisplay(this.accumulatedTime);
     }
@@ -175,13 +175,13 @@ class TimeController {
         if (this.speedDisplay) {
             // 格式化显示，保留一位小数
             this.speedDisplay.textContent = `${this.timeScale.toFixed(1)}x`;
-            
+
             // 根据时间流速改变文字颜色
             const style = this.getCurrentStyle();
             const colorHex = this.rgbToHex(
                 Math.floor(style.color.r * 255),
                 Math.floor(style.color.g * 255),
-                Math.floor(style.color.b * 255)
+                Math.floor(style.color.b * 255),
             );
             this.speedDisplay.style.color = colorHex;
         }
@@ -198,13 +198,13 @@ class TimeController {
             const hours = Math.floor(totalSeconds / 3600);
             const minutes = Math.floor((totalSeconds % 3600) / 60);
             const seconds = totalSeconds % 60;
-            
+
             // 格式化显示（补零）
-            const timeString = 
+            const timeString =
                 `${hours.toString().padStart(2, '0')}:` +
                 `${minutes.toString().padStart(2, '0')}:` +
                 `${seconds.toString().padStart(2, '0')}`;
-            
+
             this.timeDisplay.textContent = timeString;
         }
     }
@@ -220,7 +220,7 @@ class TimeController {
                 return style;
             }
         }
-        
+
         // 默认返回正常速度风格
         return this.speedStyles.normal;
     }
@@ -233,28 +233,28 @@ class TimeController {
     getInterpolatedStyle() {
         const currentStyle = this.getCurrentStyle();
         const nextStyle = this.getNextStyle();
-        
+
         if (!nextStyle) {
             return currentStyle;
         }
-        
+
         // 计算在当前风格区间内的位置比例
         const range = currentStyle.max - currentStyle.min;
         const position = (this.timeScale - currentStyle.min) / range;
-        
+
         // 使用平滑插值
         const t = this.smoothstep(0, 1, position);
-        
+
         // 插值各个属性
         return {
             color: {
                 r: this.lerp(currentStyle.color.r, nextStyle.color.r, t),
                 g: this.lerp(currentStyle.color.g, nextStyle.color.g, t),
-                b: this.lerp(currentStyle.color.b, nextStyle.color.b, t)
+                b: this.lerp(currentStyle.color.b, nextStyle.color.b, t),
             },
             particleSpeed: this.lerp(currentStyle.particleSpeed, nextStyle.particleSpeed, t),
             trailLength: this.lerp(currentStyle.trailLength, nextStyle.trailLength, t),
-            glowIntensity: this.lerp(currentStyle.glowIntensity, nextStyle.glowIntensity, t)
+            glowIntensity: this.lerp(currentStyle.glowIntensity, nextStyle.glowIntensity, t),
         };
     }
 
@@ -265,13 +265,13 @@ class TimeController {
     getNextStyle() {
         const styles = Object.values(this.speedStyles);
         const currentIndex = styles.findIndex(
-            style => this.timeScale >= style.min && this.timeScale <= style.max
+            (style) => this.timeScale >= style.min && this.timeScale <= style.max,
         );
-        
+
         if (currentIndex < styles.length - 1) {
             return styles[currentIndex + 1];
         }
-        
+
         return null;
     }
 
@@ -325,7 +325,7 @@ class TimeController {
      */
     notifyTimeScaleChange() {
         const style = this.getInterpolatedStyle();
-        this.onTimeScaleChangeCallbacks.forEach(callback => {
+        this.onTimeScaleChangeCallbacks.forEach((callback) => {
             callback(this.timeScale, style);
         });
     }
@@ -335,10 +335,7 @@ class TimeController {
      * @param {number} scale - 时间缩放值
      */
     setTimeScale(scale) {
-        this.targetTimeScale = Math.max(
-            this.minTimeScale,
-            Math.min(this.maxTimeScale, scale)
-        );
+        this.targetTimeScale = Math.max(this.minTimeScale, Math.min(this.maxTimeScale, scale));
     }
 
     /**
@@ -355,7 +352,7 @@ class TimeController {
      */
     reset() {
         this.targetTimeScale = 1.0;
-        this.accumulatedTime = 0;  // 重置累积时间
+        this.accumulatedTime = 0; // 重置累积时间
     }
 
     /**

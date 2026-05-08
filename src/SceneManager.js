@@ -1,12 +1,12 @@
 /**
  * 场景管理器模块 (SceneManager)
- * 
+ *
  * 职责：
  * - 初始化和管理Three.js核心组件（场景、相机、渲染器）
  * - 处理窗口大小变化
  * - 管理场景中的光照和环境
  * - 提供渲染循环接口
- * 
+ *
  * 设计模式：单例模式
  */
 
@@ -20,21 +20,21 @@ class SceneManager {
      */
     constructor(container) {
         this.container = container;
-        
+
         // 核心Three.js组件
         this.scene = null;
         this.camera = null;
         this.renderer = null;
         this.controls = null;
-        
+
         // 渲染循环相关
         this.animationId = null;
         this.onRenderCallbacks = [];
-        
+
         // 时间相关
         this.clock = new THREE.Clock();
         this.timeScale = 1.0;
-        
+
         // 初始化场景
         this.init();
     }
@@ -46,22 +46,22 @@ class SceneManager {
     init() {
         // 创建场景
         this.createScene();
-        
+
         // 创建相机
         this.createCamera();
-        
+
         // 创建渲染器
         this.createRenderer();
-        
+
         // 创建光照
         this.createLights();
-        
+
         // 创建轨道控制器
         this.createControls();
-        
+
         // 添加事件监听
         this.addEventListeners();
-        
+
         // 启动渲染循环
         this.startRenderLoop();
     }
@@ -72,10 +72,10 @@ class SceneManager {
      */
     createScene() {
         this.scene = new THREE.Scene();
-        
+
         // 深色背景
         this.scene.background = new THREE.Color(0x050510);
-        
+
         // 添加雾化效果，增强深度感
         this.scene.fog = new THREE.FogExp2(0x050510, 0.02);
     }
@@ -86,17 +86,17 @@ class SceneManager {
      */
     createCamera() {
         const aspect = this.container.clientWidth / this.container.clientHeight;
-        
+
         this.camera = new THREE.PerspectiveCamera(
-            60,           // 视角
-            aspect,       // 宽高比
-            0.1,          // 近裁面
-            1000          // 远裁面
+            60, // 视角
+            aspect, // 宽高比
+            0.1, // 近裁面
+            1000, // 远裁面
         );
-        
+
         // 相机初始位置
         this.camera.position.set(0, 5, 15);
-        
+
         // 相机指向场景中心
         this.camera.lookAt(0, 0, 0);
     }
@@ -107,24 +107,21 @@ class SceneManager {
      */
     createRenderer() {
         this.renderer = new THREE.WebGLRenderer({
-            antialias: true,        // 抗锯齿
-            alpha: true,             // 透明背景
-            powerPreference: 'high-performance'  // 性能优先
+            antialias: true, // 抗锯齿
+            alpha: true, // 透明背景
+            powerPreference: 'high-performance', // 性能优先
         });
-        
+
         // 设置渲染器大小
-        this.renderer.setSize(
-            this.container.clientWidth,
-            this.container.clientHeight
-        );
-        
+        this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+
         // 设置设备像素比，防止模糊
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        
+
         // 禁用阴影以避免初始化时的闪烁问题
         // 阴影映射需要几帧才能正确渲染，可能导致初始化闪烁
         this.renderer.shadowMap.enabled = false;
-        
+
         // 将渲染器添加到容器
         this.container.appendChild(this.renderer.domElement);
     }
@@ -137,12 +134,12 @@ class SceneManager {
         // 环境光：提供基础照明
         const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
         this.scene.add(ambientLight);
-        
+
         // 主方向光：模拟主光源
         const mainLight = new THREE.DirectionalLight(0xffffff, 1.0);
         mainLight.position.set(5, 10, 5);
         mainLight.castShadow = true;
-        
+
         // 优化阴影质量
         mainLight.shadow.mapSize.width = 2048;
         mainLight.shadow.mapSize.height = 2048;
@@ -152,14 +149,14 @@ class SceneManager {
         mainLight.shadow.camera.right = 20;
         mainLight.shadow.camera.top = 20;
         mainLight.shadow.camera.bottom = -20;
-        
+
         this.scene.add(mainLight);
-        
+
         // 暖色补光：增强温馨感
         const warmFill = new THREE.PointLight(0xffaa55, 0.5, 30);
         warmFill.position.set(-10, 5, -10);
         this.scene.add(warmFill);
-        
+
         // 冷色补光：增强科技感
         const coolFill = new THREE.PointLight(0x55aaff, 0.3, 30);
         coolFill.position.set(10, 5, 10);
@@ -172,20 +169,20 @@ class SceneManager {
      */
     createControls() {
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-        
+
         // 控制器配置 - 优化：禁用阻尼避免初始化闪烁
-        this.controls.enableDamping = false;           // 禁用阻尼效果，避免初始化时的位置不稳定
-        this.controls.enableZoom = true;               // 允许缩放
-        this.controls.enablePan = false;               // 禁止平移
-        this.controls.minDistance = 5;                 // 最小距离
-        this.controls.maxDistance = 50;                // 最大距离
-        this.controls.maxPolarAngle = Math.PI * 0.9;  // 最大仰角（防止翻转）
-        this.controls.minPolarAngle = Math.PI * 0.1;  // 最小仰角
-        
+        this.controls.enableDamping = false; // 禁用阻尼效果，避免初始化时的位置不稳定
+        this.controls.enableZoom = true; // 允许缩放
+        this.controls.enablePan = false; // 禁止平移
+        this.controls.minDistance = 5; // 最小距离
+        this.controls.maxDistance = 50; // 最大距离
+        this.controls.maxPolarAngle = Math.PI * 0.9; // 最大仰角（防止翻转）
+        this.controls.minPolarAngle = Math.PI * 0.1; // 最小仰角
+
         // 自动旋转（默认关闭）
         this.controls.autoRotate = false;
         this.controls.autoRotateSpeed = 0.5;
-        
+
         // 强制更新控制器，确保与相机位置同步
         this.controls.update();
     }
@@ -206,11 +203,11 @@ class SceneManager {
     onWindowResize() {
         const width = this.container.clientWidth;
         const height = this.container.clientHeight;
-        
+
         // 更新相机
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
-        
+
         // 更新渲染器
         this.renderer.setSize(width, height);
     }
@@ -224,30 +221,30 @@ class SceneManager {
         // 先执行一次控制器更新和渲染，确保初始状态正确
         this.controls.update();
         this.renderer.render(this.scene, this.camera);
-        
+
         let frameCount = 0;
-        
+
         const animate = () => {
             this.animationId = requestAnimationFrame(animate);
-            
+
             // 获取时间增量（受时间缩放影响）
             const delta = this.clock.getDelta() * this.timeScale;
             const elapsed = this.clock.getElapsedTime();
-            
+
             // 更新控制器
             this.controls.update();
-            
+
             // 执行所有渲染回调
-            this.onRenderCallbacks.forEach(callback => {
+            this.onRenderCallbacks.forEach((callback) => {
                 callback(delta, elapsed);
             });
-            
+
             // 执行渲染
             this.renderer.render(this.scene, this.camera);
-            
+
             frameCount++;
         };
-        
+
         animate();
     }
 
